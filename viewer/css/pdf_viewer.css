@@ -49,3 +49,31 @@ canvas {
 [data-main-rotation="270"] {
     transform: rotate(270deg);
 }
+
+.loading {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.loading[hidden] {
+    display: none;
+}
+
+.loading-spinner {
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 0.2rem solid rgba(32, 32, 32, 0.2);
+    border-top-color: rgba(32, 32, 32, 0.75);
+    border-radius: 50%;
+    animation: loading-spin 0.75s linear infinite;
+}
+
+@keyframes loading-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}

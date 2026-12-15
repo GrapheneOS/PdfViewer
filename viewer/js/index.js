@@ -6,6 +6,7 @@ import {
     getDocument,
 } from "pdfjs-dist";
 import { getSimplifiedOutline } from "./outline.js";
+import { createPageLoading } from "./loading.js";
 
 GlobalWorkerOptions.workerSrc = "/viewer/js/worker.js";
 
@@ -31,6 +32,8 @@ const maxCached = 6;
 let isTextLayerVisible = false;
 let userZoomed = false;
 
+const { setPageLoading } = createPageLoading(document.getElementById("loading"));
+
 function maybeRenderNextPage() {
     if (renderPending) {
         pageRendering = false;
@@ -45,7 +48,9 @@ function handleRenderingError(error) {
     console.log("rendering error: " + error);
 
     pageRendering = false;
-    maybeRenderNextPage();
+    if (!maybeRenderNextPage()) {
+        setPageLoading(false);
+    }
 }
 
 function doPrerender(pageNumber, prerenderTrigger) {
@@ -68,6 +73,7 @@ function display(newCanvas, zoom) {
     canvas.style.height = newCanvas.style.height;
     canvas.style.width = newCanvas.style.width;
     canvas.getContext("2d", { alpha: false }).drawImage(newCanvas, 0, 0);
+    setPageLoading(false);
     if (!zoom) {
         scrollTo(0, 0);
     }
@@ -134,6 +140,12 @@ function renderPage(pageNumber, zoom, prerender, prerenderTrigger = 0) {
             doPrerender(pageNumber, prerenderTrigger);
             return;
         }
+    }
+
+    // Only show a spinner for the page that is about to become visible. Prerender and
+    // mid-gesture zoom updates keep the current canvas on screen.
+    if (useRender && zoom !== 2) {
+        setPageLoading(true);
     }
 
     pdfDoc.getPage(pageNumber).then(function(page) {
