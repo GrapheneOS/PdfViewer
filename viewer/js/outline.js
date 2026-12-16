@@ -64,7 +64,10 @@ export async function getSimplifiedOutline(pdfJsOutline, abortController, pdfDoc
             // Resolve the page number. Note that dest options can be a string
             // or an object according to the the PDF spec.
             const dest = (typeof pdfJsChild.dest === "string")
-                ? await pdfDoc.getDestination(pdfJsChild.dest) : pdfJsChild.dest;
+                ? await pdfDoc.getDestination(pdfJsChild.dest).catch(function(error) {
+                    console.log("pdfDoc.getDestination error: " + error);
+                    return null;
+                }) : pdfJsChild.dest;
             if (Array.isArray(dest)) {
                 const destRef = dest[0];
                 if (typeof destRef === "object") {

@@ -68,6 +68,27 @@ describe("getSimplifiedOutline", () => {
         expect(result[0].p).toBe(3);
     });
 
+    it("keeps the other entries when a named dest can't be resolved", async () => {
+        const outline = [
+            node("Broken", { dest: "broken" }),
+            node("Chapter", { dest: [5, null] }),
+        ];
+        const pdfDoc = {
+            getDestination: async () => {
+                throw new Error("Malformed name tree");
+            },
+        };
+
+        const result = await getSimplifiedOutline(
+            outline, new AbortController(), pdfDoc
+        );
+
+        expect(result).toEqual([
+            { t: "Broken", p: -1, c: [] },
+            { t: "Chapter", p: 6, c: [] },
+        ]);
+    });
+
     it("preserves nested hierarchy", async () => {
         const outline = [
             node("Parent", {
