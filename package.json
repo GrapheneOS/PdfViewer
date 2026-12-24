@@ -9,7 +9,7 @@
     "@stylistic/eslint-plugin": "^6.1.0",
     "esbuild": "^0.28.2",
     "eslint": "^10.17.0",
-    "globals": "^17.15.0",
+    "globals": "^17.15.1",
     "pdfjs-dist": "^6.2.108",
     "vitest": "^5.1.2"
   }
